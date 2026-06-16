@@ -1,0 +1,30 @@
+# Build artifacts
+/build/
+/dist/
+*.zip
+
+# Dependencies
+/node_modules/
+/vendor/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# Logs & temp
+*.log
+*.tmp
+*.bak
+*~
+
+# PHP tooling
+.phpunit.result.cache
+composer.lock

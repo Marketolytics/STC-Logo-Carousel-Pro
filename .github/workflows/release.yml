@@ -1,0 +1,62 @@
+name: Build Release ZIP
+
+# Builds an installable WordPress plugin ZIP whenever a version tag is pushed
+# (e.g. `git tag v1.0.0 && git push origin v1.0.0`) and attaches it to a
+# GitHub Release. The ZIP wraps the plugin in a `stc-logo-carousel-pro/`
+# folder so it installs cleanly via Plugins > Add New > Upload Plugin.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build and publish plugin ZIP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate PHP syntax
+        run: |
+          for f in $(find . -name "*.php" -not -path "./build/*"); do
+            php -l "$f"
+          done
+
+      - name: Stage plugin files
+        run: |
+          SLUG="stc-logo-carousel-pro"
+          mkdir -p "build/${SLUG}"
+          rsync -av \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='build' \
+            --exclude='dist' \
+            --exclude='node_modules' \
+            --exclude='.gitignore' \
+            --exclude='*.zip' \
+            ./ "build/${SLUG}/"
+
+      - name: Create ZIP
+        run: |
+          SLUG="stc-logo-carousel-pro"
+          cd build
+          zip -r "../${SLUG}.zip" "${SLUG}"
+          cd ..
+          unzip -l "${SLUG}.zip"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: STC Logo Carousel Pro ${{ steps.version.outputs.version }}
+          files: stc-logo-carousel-pro.zip
+          generate_release_notes: true
